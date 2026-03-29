@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFFINITY</title>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Cinzel+Decorative:wght@900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #8b0000;
+    --red-bright: #cc0000;
+    --red-glow: rgba(139,0,0,0.4);
+    --off-white: #c8c2b4;
+    --grey-light: #6e6e6e;
+    --bg: #080808;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--off-white);
+    font-family: 'Courier Prime', monospace;
+    overflow: hidden;
+    height: 100vh;
+    user-select: none;
+  }
+
+  #floatCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  #grain {
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grainShift 0.15s steps(1) infinite;
+  }
+  @keyframes grainShift {
+    0%   { transform: translate(0,0); }
+    25%  { transform: translate(-2%,-3%); }
+    50%  { transform: translate(3%,2%); }
+    75%  { transform: translate(-1%,4%); }
+    100% { transform: translate(2%,-1%); }
+  }
+
+  #intro-overlay {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 9000;
+    pointer-events: none;
+    animation: fadeOverlay 2.5s ease-out 0.3s forwards;
+  }
+  @keyframes fadeOverlay { to { opacity: 0; } }
+
+  #hero {
+    position: relative;
+    z-index: 10;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .red-pulse-bg {
+    position: absolute;
+    width: 700px; height: 350px;
+    background: radial-gradient(ellipse, var(--red-glow) 0%, transparent 70%);
+    animation: pulseGlow 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    50% { opacity: 0.85; transform: scale(1.12); }
+  }
+
+  .hero-eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    color: var(--red-bright);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    animation: flicker 6s infinite;
+  }
+  @keyframes flicker {
+    0%, 94%, 100% { opacity: 1; }
+    95% { opacity: 0.05; }
+    97% { opacity: 0.4; }
+    99% { opacity: 1; }
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(3rem, 12vw, 9rem);
+    font-weight: 900;
+    color: var(--off-white);
+    letter-spacing: 0.15em;
+    line-height: 1;
+    animation: titleFlicker 8s infinite 1s;
+  }
+  @keyframes titleFlicker {
+    0%, 89%, 100% { opacity: 1; text-shadow: none; }
+    90% { opacity: 0.8; text-shadow: 3px 0 var(--red-bright), -3px 0 #004444; }
+    91% { opacity: 1; text-shadow: none; }
+    92% { opacity: 0.9; text-shadow: -2px 0 var(--red); }
+    93% { opacity: 1; text-shadow: none; }
+  }
+
+  .hero-line {
+    width: 180px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+    margin: 2rem auto;
+    animation: pulseGlow 2.5s ease-in-out infinite;
+  }
+
+  .hero-sub {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--grey-light);
+    line-height: 2;
+  }
+  .hero-sub .red { color: var(--red-bright); }
+
+  #countdown {
+    font-size: clamp(1rem, 3vw, 1.6rem);
+    letter-spacing: 0.25em;
+    color: var(--off-white);
+    margin-bottom: 2rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #countdown .label {
+    display: block;
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: var(--grey-light);
+    margin-bottom: 0.5rem;
+  }
+  #countdown .units {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  #countdown .unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  #countdown .num {
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-family: 'Cinzel Decorative', serif;
+    color: var(--off-white);
+    line-height: 1;
+    animation: titleFlicker 8s infinite;
+  }
+  #countdown .unit-label {
+    font-size: 0.5rem;
+    letter-spacing: 0.3em;
+    color: var(--grey-light);
+  }
+  #countdown .sep {
+    font-size: clamp(2rem, 6vw, 4rem);
+    color: var(--red);
+    line-height: 1;
+    padding-bottom: 0.2rem;
+  }
+  #countdown.done {
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--red-bright);
+    animation: flicker 2s infinite;
+  }
+
+  .discord-link {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    color: var(--grey-light);
+    text-decoration: none;
+    border: 1px solid #2a2a2a;
+    padding: 0.5rem 1.2rem;
+    transition: all 0.3s;
+  }
+  .discord-link:hover {
+    color: var(--off-white);
+    border-color: var(--red);
+  }
+</style>
+</head>
+<body>
+
+<div id="intro-overlay"></div>
+<div id="grain"></div>
+<canvas id="floatCanvas"></canvas>
+
+<section id="hero">
+  <div class="red-pulse-bg"></div>
+  <div class="hero-eyebrow">// AFFINITY — LIVE EVENT //</div>
+  <h1 class="hero-title">OFFICE</h1>
+  <div class="hero-line"></div>
+  <div id="countdown" class="hero-sub"></div>
+  <a href="https://discord.com/invite/xYRsrqQXaP" target="_blank" class="discord-link">JOIN DISCORD</a>
+</section>
+
+<script>
+const canvas = document.getElementById('floatCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, items = [];
+
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+function drawChair(ctx, x, y, s, r, a) {
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(r);
+  ctx.strokeStyle = '#8b0000'; ctx.fillStyle = 'rgba(30,20,20,0.7)'; ctx.lineWidth = s * 0.04;
+  ctx.beginPath(); ctx.rect(-s*.35, -s*.05, s*.7, s*.2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.rect(-s*.3, -s*.55, s*.6, s*.5); ctx.fill(); ctx.stroke();
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-s*.2+i*s*.2,-s*.5);ctx.lineTo(-s*.2+i*s*.2,-s*.05);ctx.stroke();}
+  ctx.beginPath();
+  ctx.moveTo(-s*.3,s*.15);ctx.lineTo(-s*.35,s*.6);
+  ctx.moveTo(s*.3,s*.15);ctx.lineTo(s*.35,s*.6);
+  ctx.moveTo(-s*.1,s*.15);ctx.lineTo(-s*.12,s*.6);
+  ctx.moveTo(s*.1,s*.15);ctx.lineTo(s*.12,s*.6);
+  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-s*.35,s*.4);ctx.lineTo(s*.35,s*.4);ctx.stroke();
+  ctx.restore();
+}
+
+function drawOfficeChair(ctx, x, y, s, r, a) {
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(r);
+  ctx.strokeStyle = '#4a3030'; ctx.fillStyle = 'rgba(20,15,15,0.8)'; ctx.lineWidth = s * 0.04;
+  ctx.beginPath();ctx.ellipse(0,0,s*.4,s*.25,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,-s*.5,s*.32,s*.28,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,s*.25);ctx.lineTo(0,s*.5);ctx.lineWidth=s*.08;ctx.stroke();
+  ctx.lineWidth=s*.04;
+  for(let i=0;i<5;i++){
+    const ag=(i/5)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(0,s*.5);ctx.lineTo(Math.cos(ag)*s*.45,s*.5+Math.sin(ag)*s*.2);ctx.stroke();
+    ctx.beginPath();ctx.arc(Math.cos(ag)*s*.45,s*.5+Math.sin(ag)*s*.2,s*.06,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+  ctx.lineWidth=s*.035;
+  ctx.beginPath();
+  ctx.moveTo(-s*.4,-s*.1);ctx.lineTo(-s*.4,-s*.4);ctx.lineTo(-s*.28,-s*.4);
+  ctx.moveTo(s*.4,-s*.1);ctx.lineTo(s*.4,-s*.4);ctx.lineTo(s*.28,-s*.4);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawClipboard(ctx, x, y, s, r, a) {
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(r);
+  ctx.fillStyle='rgba(20,15,10,.85)';ctx.strokeStyle='#3a2a1a';ctx.lineWidth=s*.03;
+  ctx.beginPath();ctx.roundRect(-s*.3,-s*.45,s*.6,s*.9,s*.04);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2a1a1a';
+  ctx.beginPath();ctx.roundRect(-s*.12,-s*.52,s*.24,s*.14,s*.03);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='rgba(139,0,0,.3)';ctx.lineWidth=s*.02;
+  for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(-s*.22,-s*.25+i*s*.15);ctx.lineTo(s*.22,-s*.25+i*s*.15);ctx.stroke();}
+  ctx.restore();
+}
+
+function drawFile(ctx, x, y, s, r, a) {
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(r);
+  ctx.fillStyle='rgba(18,14,10,.9)';ctx.strokeStyle='#2e2318';ctx.lineWidth=s*.03;
+  ctx.beginPath();
+  ctx.moveTo(-s*.35,-s*.4);ctx.lineTo(-s*.35,s*.45);ctx.lineTo(s*.35,s*.45);
+  ctx.lineTo(s*.35,-s*.3);ctx.lineTo(s*.1,-s*.3);ctx.lineTo(-s*.05,-s*.4);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(30,20,12,.9)';
+  ctx.beginPath();ctx.rect(-s*.35,-s*.52,s*.22,s*.14);ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(139,0,0,.5)';ctx.font=`bold ${s*.1}px monospace`;
+  ctx.fillText('██████',-s*.2,s*.1);
+  ctx.restore();
+}
+
+function drawMonitor(ctx, x, y, s, r, a) {
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(r);
+  ctx.strokeStyle='#3a1a1a';ctx.fillStyle='rgba(12,8,8,.9)';ctx.lineWidth=s*.035;
+  ctx.beginPath();ctx.roundRect(-s*.5,-s*.4,s,s*.65,s*.04);ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(0,5,0,.9)';ctx.beginPath();ctx.rect(-s*.43,-s*.33,s*.86,s*.5);ctx.fill();
+  ctx.strokeStyle='rgba(139,0,0,.4)';ctx.lineWidth=s*.015;
+  for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-s*.43,-s*.23+i*s*.13);ctx.lineTo(s*.43,-s*.23+i*s*.13);ctx.stroke();}
+  ctx.strokeStyle='#3a1a1a';ctx.lineWidth=s*.06;
+  ctx.beginPath();ctx.moveTo(0,s*.25);ctx.lineTo(0,s*.45);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-s*.25,s*.45);ctx.lineTo(s*.25,s*.45);ctx.lineWidth=s*.04;ctx.stroke();
+  ctx.restore();
+}
+
+const drawFns = { chair: drawChair, officeChair: drawOfficeChair, clipboard: drawClipboard, file: drawFile, monitor: drawMonitor };
+const types = Object.keys(drawFns);
+
+function makeItem() {
+  return {
+    type: types[Math.floor(Math.random() * types.length)],
+    x: Math.random() * W, y: Math.random() * H,
+    size: 28 + Math.random() * 55,
+    vx: (Math.random() - 0.5) * 0.22,
+    vy: (Math.random() - 0.5) * 0.15,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.004,
+    alpha: 0.07 + Math.random() * 0.2,
+    ft: Math.random() * 200,
+    fr: 180 + Math.random() * 300,
+  };
+}
+
+for(let i = 0; i < 22; i++) items.push(makeItem());
+
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  items.forEach(item => {
+    item.x += item.vx; item.y += item.vy; item.rot += item.vrot;
+    if(item.x < -100) item.x = W + 100;
+    if(item.x > W + 100) item.x = -100;
+    if(item.y < -150) item.y = H + 150;
+    if(item.y > H + 150) item.y = -150;
+    item.ft++;
+    let a = item.alpha;
+    if(item.ft > item.fr) { a *= Math.random() > 0.5 ? 0.08 : 1.6; if(item.ft > item.fr + 8) item.ft = 0; }
+    drawFns[item.type](ctx, item.x, item.y, item.size, item.rot, Math.min(a, 1));
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// COUNTDOWN — April 5 2026, 7pm EST = April 6 00:00 UTC
+const target = new Date('2026-04-06T00:00:00Z');
+
+function updateCountdown() {
+  const el = document.getElementById('countdown');
+  const diff = target - Date.now();
+  if(diff <= 0) {
+    el.innerHTML = '<span class="label">// IT\'S HAPPENING //</span>';
+    return;
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  const pad = n => String(n).padStart(2, '0');
+  el.innerHTML = `
+    <span class="label">// EVENT BEGINS IN //</span>
+    <div class="units">
+      <div class="unit"><span class="num">${pad(d)}</span><span class="unit-label">DAYS</span></div>
+      <span class="sep">:</span>
+      <div class="unit"><span class="num">${pad(h)}</span><span class="unit-label">HRS</span></div>
+      <span class="sep">:</span>
+      <div class="unit"><span class="num">${pad(m)}</span><span class="unit-label">MIN</span></div>
+      <span class="sep">:</span>
+      <div class="unit"><span class="num">${pad(s)}</span><span class="unit-label">SEC</span></div>
+    </div>`;
+  setTimeout(updateCountdown, 1000);
+}
+updateCountdown();
+</script>
+</body>
+</html>
